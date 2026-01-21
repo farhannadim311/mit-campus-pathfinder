@@ -67,7 +67,7 @@ class WeightedEdge(Edge):
         return self.outdoor_distance
 
     def __str__(self):
-        return f"{Edge.__str__(self)} ({self.total_distance}, {self.outdoor_distance})"
+        return f"{self.src}->{self.dest} ({self.total_distance}, {self.outdoor_distance})"
 
 
 class Digraph(object):
@@ -107,6 +107,7 @@ class Digraph(object):
         src = Node(src)
         dest = edge.get_destination()
         dest = Node(dest)
+
         if(src not in self.nodes or dest not in self.nodes):
             raise ValueError("Not present in graph")
         self.edges[src].append(edge)

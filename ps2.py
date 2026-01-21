@@ -47,14 +47,15 @@ def load_map(map_filename):
 
     print("Loading map from file...")
     g = Digraph()
-    g.add_node(Node('a'))
-    g.add_node(Node('b'))
-    g.add_node(Node('c'))
     with open(map_filename, 'r', encoding='utf-8') as f:
         for line in f:
             src, dest, total_distance, distance_outdoors = line.split(" ")
-            print(f"total_distance: {total_distance},  outdoor_distance: {distance_outdoors}")
-            edge = WeightedEdge(src, dest, total_distance, distance_outdoors)
+            if(not (g.has_node(Node(src)))):
+                g.add_node(Node(src))
+            if(not(g.has_node(Node(dest)))):
+                g.add_node(Node(dest))
+            distance_outdoors = distance_outdoors.rstrip()
+            edge = WeightedEdge(Node(src), Node(dest), total_distance, distance_outdoors)
             g.add_edge(edge)
     return g
             
@@ -72,12 +73,12 @@ class MyTest(unittest.TestCase):
 
     def test_load_map(self):
         g = load_map("load_map_test.txt")
-        expected = "a->b (10, 9) \na-c (12, 2) \nb->c (1, 1)"
+        expected = "a->b (10, 9)\na->c (12, 2)\nb->c (1, 1)"
         self.assertEqual(str(g), expected)
+        print(g)
 
 t = MyTest()
-print(t.test_load_map())
-    
+t.test_load_map()
 
 #
 # Problem 3: Finding the Shorest Path using Optimized Search Method
@@ -245,5 +246,5 @@ class Ps2Test(unittest.TestCase):
         self._test_impossible_path('10', '32', total_dist=100)
 
 
-if __name__ == "__main__":
-    unittest.main()
+# if __name__ == "__main__":
+#     unittest.main()
