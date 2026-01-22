@@ -1,3 +1,4 @@
+
 # 6.0002 Problem Set 5
 # Graph optimization
 # Name:
@@ -9,6 +10,7 @@
 #
 import unittest
 from graph import Digraph, Node, WeightedEdge
+import copy
 
 #
 # Problem 2: Building up the Campus Map
@@ -61,24 +63,25 @@ def load_map(map_filename):
             
             
             
-            
 
+# m = load_map("mit_map.txt")
+# print(m)
 
     
 
 # Problem 2c: Testing load_map
 # Include the lines used to test load_map below, but comment them out
 
-class MyTest(unittest.TestCase):    
+# class MyTest(unittest.TestCase):    
 
-    def test_load_map(self):
-        g = load_map("load_map_test.txt")
-        expected = "a->b (10, 9)\na->c (12, 2)\nb->c (1, 1)"
-        self.assertEqual(str(g), expected)
-        print(g)
+#     def test_load_map(self):
+#         g = load_map("load_map_test.txt")
+#         expected = "a->b (10, 9)\na->c (12, 2)\nb->c (1, 1)"
+#         self.assertEqual(str(g), expected)
+#         print(g)
 
-t = MyTest()
-t.test_load_map()
+# t = MyTest()
+# t.test_load_map()
 
 #
 # Problem 3: Finding the Shorest Path using Optimized Search Method
@@ -87,8 +90,8 @@ t.test_load_map()
 #
 # What is the objective function for this problem? What are the constraints?
 #
-# Answer:
-#
+# Answer: So my objective function is to go from my starting node to the goal node using the shortest possible distance
+# We are trying to minimise the distance travelled while not exceeding the maximum distance outdoors
 
 # Problem 3b: Implement get_best_path
 def get_best_path(digraph, start, end, path, max_dist_outdoors, best_dist,
@@ -126,7 +129,67 @@ def get_best_path(digraph, start, end, path, max_dist_outdoors, best_dist,
         max_dist_outdoors constraints, then return None.
     """
     # TODO
-    pass
+    total = 0
+    total_outdoors = 0
+    def DFS(digraph, start, end, path, max_dist_outdoors, best_path):
+        nonlocal total
+        nonlocal total_outdoors
+        nonlocal best_dist
+        path[0].append(start)
+        if(type(start) != str or type(end) != str):
+            raise TypeError("Start and end node must be of type string")
+        elif(start == end):
+            best_dist = total
+            return path
+        else:
+            edges = digraph.get_edges_for_node(Node(start))
+            for edge in edges:
+                s = edge.get_source()
+                e = edge.get_destination()
+                t = int(edge.get_total_distance())
+                o = int(edge.get_outdoor_distance())
+                s = s.get_name()
+                e = e.get_name()
+                total = total + t
+                total_outdoors = total_outdoors + o
+                if(total_outdoors > max_dist_outdoors):
+                    total = total - t
+                    total_outdoors = total_outdoors - o
+                    continue
+                if(total > best_dist):
+                    total = total - t
+                    total_outdoors = total_outdoors - o
+                    continue
+                else:
+                    if e not in path[0]:
+                        path[1] = total
+                        path[2] = total_outdoors
+                        if best_path == None or best_dist > total:
+                            newPath = DFS(digraph, e ,end,  path, max_dist_outdoors, best_path)
+                            if newPath != None:
+                                best_path = copy.deepcopy(newPath)
+                            path[0].pop()
+                    total = total - t
+                    total_outdoors = total_outdoors - o
+            return best_path
+    
+    best = DFS(digraph, start, end,path, max_dist_outdoors, best_path)
+    if(best != None):
+        return tuple(best[0])
+    else:
+        return None
+    
+# digraph = load_map("mit_map.txt")
+# start = "10"
+# end = "32"
+# path = [[],0,0]
+# max_dist_outdoors = 1000
+# best_dist = 100
+# best_path = None
+
+            
+            
+            
 
 
 # Problem 3c: Implement directed_dfs
@@ -159,8 +222,14 @@ def directed_dfs(digraph, start, end, max_total_dist, max_dist_outdoors):
         max_dist_outdoors constraints, then raises a ValueError.
     """
     # TODO
-    pass
-
+    path = [[], 0, 0]
+    best_path = None
+    ans = get_best_path(digraph, start, end, path, max_dist_outdoors, max_total_dist, best_path)
+    if(ans == None):
+        raise ValueError("No path found")
+    else:
+        return list(ans)
+# print(directed_dfs(digraph, start, end, best_dist, max_dist_outdoors))
 
 # ================================================================
 # Begin tests -- you do not need to modify anything below this line
@@ -246,5 +315,5 @@ class Ps2Test(unittest.TestCase):
         self._test_impossible_path('10', '32', total_dist=100)
 
 
-# if __name__ == "__main__":
-#     unittest.main()
+if __name__ == "__main__":
+    unittest.main()
